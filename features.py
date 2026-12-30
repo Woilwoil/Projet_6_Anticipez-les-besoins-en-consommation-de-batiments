@@ -12,6 +12,7 @@ FEATURES_CAT = ["PrimaryPropertyType", "Neighborhood", "TrancheConstruction"]
 def construire_features(df: pd.DataFrame) -> pd.DataFrame:
     """Transforme les colonnes brutes en colonnes attendues par le modèle."""
     df = df.copy()
+    df["Neighborhood"] = df["Neighborhood"].str.upper()  # DELRIDGE = Delridge
     df["AgeDuBatiment"] = 2016 - df["YearBuilt"]
     df["ParkingRatio"] = df["PropertyGFAParking"] / df["PropertyGFATotal"]
     df["GFAparEtage"] = df["PropertyGFATotal"] / df["NumberofFloors"].replace(0, 1)

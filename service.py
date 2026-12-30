@@ -4,6 +4,7 @@ import numpy as np
 import pandas as pd
 
 from features import construire_features
+from validation import Batiment, Prediction
 
 
 @bentoml.service(name="energy_prediction", traffic={"timeout": 30})
@@ -13,35 +14,8 @@ class EnergyPrediction:
     def __init__(self) -> None:
         self.model = bentoml.sklearn.load_model(self.bento_model)
 
-    @bentoml.api
-    def predict(
-        self,
-        PrimaryPropertyType: str,
-        Neighborhood: str,
-        YearBuilt: int,
-        NumberofBuildings: int,
-        NumberofFloors: int,
-        PropertyGFATotal: float,
-        PropertyGFAParking: float,
-        LargestPropertyUseTypeGFA: float,
-        Latitude: float,
-        Longitude: float,
-        SecondLargestPropertyUseTypeGFA: float = 0,
-        ThirdLargestPropertyUseTypeGFA: float = 0,
-    ) -> dict:
-        brut = pd.DataFrame([{
-            "PrimaryPropertyType": PrimaryPropertyType,
-            "Neighborhood": Neighborhood,
-            "YearBuilt": YearBuilt,
-            "NumberofBuildings": NumberofBuildings,
-            "NumberofFloors": NumberofFloors,
-            "PropertyGFATotal": PropertyGFATotal,
-            "PropertyGFAParking": PropertyGFAParking,
-            "LargestPropertyUseTypeGFA": LargestPropertyUseTypeGFA,
-            "Latitude": Latitude,
-            "Longitude": Longitude,
-            "SecondLargestPropertyUseTypeGFA": SecondLargestPropertyUseTypeGFA,
-            "ThirdLargestPropertyUseTypeGFA": ThirdLargestPropertyUseTypeGFA,
-        }])
+    @bentoml.api(input_spec=Batiment)
+    def predict(self, **donnees) -> Prediction:
+        brut = pd.DataFrame([donnees])
         prediction_log = self.model.predict(construire_features(brut))[0]
-        return {"SiteEnergyUseWN_kBtu": round(float(np.expm1(prediction_log)), 0)}
+        return Prediction(SiteEnergyUseWN_kBtu=round(float(np.expm1(prediction_log)), 0))
