@@ -1,0 +1,13 @@
+service: "service:EnergyPrediction"
+labels:
+  projet: "consommation-batiments"
+include:
+  - "service.py"
+  - "features.py"
+  - "validation.py"
+python:
+  requirements_txt: "./requirements-docker.txt"
+models:
+  - "seattle_energy_rf:latest"
+docker:
+  python_version: "3.13"
